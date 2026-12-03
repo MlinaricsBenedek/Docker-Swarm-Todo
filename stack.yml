@@ -1,0 +1,84 @@
+version: "3.8"
+
+services:
+  frontend:
+    image: ${UI_IMAGE:-cloudtodo-ui:1.0}
+    ports:
+      - target: 80
+        published: 8080
+        protocol: tcp
+        mode: ingress
+    networks:
+      - cloudtodo
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+
+  api:
+    image: ${API_IMAGE:-cloudtodo-api:1.0}
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__CloudTodo: "Server=database,1433;Database=CloudTodo;User Id=sa;Encrypt=True;TrustServerCertificate=True"
+      SqlPasswordFile: /run/secrets/sql_sa_password
+    secrets:
+      - sql_sa_password
+    networks:
+      - cloudtodo
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+
+  migrate:
+    image: ${API_IMAGE:-cloudtodo-api:1.0}
+    command: ["--migrate"]
+    environment:
+      ConnectionStrings__CloudTodo: "Server=database,1433;Database=CloudTodo;User Id=sa;Encrypt=True;TrustServerCertificate=True"
+      SqlPasswordFile: /run/secrets/sql_sa_password
+    secrets:
+      - sql_sa_password
+    networks:
+      - cloudtodo
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+      update_config:
+        order: stop-first
+        parallelism: 1
+
+  database:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - 'export MSSQL_SA_PASSWORD="$$(cat /run/secrets/sql_sa_password)"; exec /opt/mssql/bin/sqlservr'
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+    secrets:
+      - sql_sa_password
+    volumes:
+      - sql_data:/var/opt/mssql
+    networks:
+      - cloudtodo
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.cloudtodo.db == true
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+
+networks:
+  cloudtodo:
+    driver: overlay
+
+volumes:
+  sql_data:
+
+secrets:
+  sql_sa_password:
+    external: true

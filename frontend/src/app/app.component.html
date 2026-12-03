@@ -1,0 +1,57 @@
+<main class="container">
+  <header>
+    <p class="eyebrow">CLOUDTODO</p>
+    <h1>Feladataim</h1>
+    <p class="subtitle">Tartsd egy helyen a teendőidet.</p>
+  </header>
+
+  <section class="card" aria-labelledby="form-title">
+    <h2 id="form-title">{{ editing ? 'Feladat szerkesztése' : 'Új feladat' }}</h2>
+    <form #taskForm="ngForm" (ngSubmit)="save(taskForm)">
+      <label for="title">Cím</label>
+      <input id="title" name="title" [(ngModel)]="title" required maxlength="100" placeholder="Mit szeretnél elvégezni?">
+      <label for="description">Leírás <span>(opcionális)</span></label>
+      <textarea id="description" name="description" [(ngModel)]="description" maxlength="500" rows="3" placeholder="További részletek"></textarea>
+      <div class="actions">
+        <button type="submit" [disabled]="taskForm.invalid || !title.trim() || saving || loading">{{ editing ? 'Mentés' : 'Feladat hozzáadása' }}</button>
+        @if (editing) {
+          <button type="button" class="secondary" (click)="cancel(taskForm)" [disabled]="saving">Mégse</button>
+        }
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="list-title">
+    <div class="list-heading">
+      <h2 id="list-title">Feladatok</h2>
+      <button type="button" class="secondary" (click)="loadTasks()" [disabled]="loading || saving">Frissítés</button>
+    </div>
+    @if (error) {
+      <p class="error" role="alert">{{ error }}</p>
+    }
+    @if (loading) {
+      <p class="empty">Betöltés...</p>
+    } @else if (tasks.length === 0 && !error) {
+      <p class="empty">Még nincsenek feladatok.</p>
+    } @else {
+      <ul class="task-list">
+        @for (task of tasks; track task.id) {
+          <li class="task card">
+            <label class="check">
+              <input type="checkbox" [checked]="task.isCompleted" (change)="toggle(task, $event)" [disabled]="saving || loading" [attr.aria-label]="task.title + ' kész állapota'">
+            </label>
+            <div class="task-content">
+              <h3 [class.completed]="task.isCompleted">{{ task.title }}</h3>
+              @if (task.description) { <p>{{ task.description }}</p> }
+              <small>{{ task.isCompleted ? 'Kész' : 'Folyamatban' }} · {{ task.createdAt | date:'yyyy. MM. dd. HH:mm' }}</small>
+            </div>
+            <div class="task-actions">
+              <button type="button" class="secondary" (click)="edit(task)" [disabled]="saving || loading">Szerkesztés</button>
+              <button type="button" class="danger" (click)="delete(task)" [disabled]="saving || loading">Törlés</button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</main>

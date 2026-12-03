@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f5f9; color: #17233c; font-family: system-ui, sans-serif; }
+.container { max-width: 850px; margin: 0 auto; padding: 48px 20px; }
+.eyebrow { color: #4a5fd3; font-size: .75rem; font-weight: 800; letter-spacing: .16em; }
+h1 { margin: 0; font-size: 2.4rem; }
+h2 { font-size: 1.2rem; margin: 0 0 20px; }
+h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.subtitle, .empty, small { color: #64708a; }
+.card { background: white; border: 1px solid #e1e6f0; border-radius: 12px; padding: 24px; box-shadow: 0 3px 12px #17233c08; }
+section.card { margin: 30px 0; }
+label:not(.check) { display: block; font-weight: 600; margin: 16px 0 8px; }
+label span { color: #64708a; font-weight: 400; }
+input:not([type=checkbox]), textarea { width: 100%; padding: 12px; border: 1px solid #cbd4e3; border-radius: 7px; font: inherit; }
+textarea { resize: vertical; }
+button { border: 0; border-radius: 7px; padding: 10px 15px; background: #4a5fd3; color: white; font: inherit; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.secondary { background: #edf0f7; color: #263757; }
+.danger { background: #fff0ef; color: #a42b24; }
+.actions, .task-actions { display: flex; gap: 8px; }
+.actions { margin-top: 20px; }
+.list-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.list-heading h2 { margin: 0; }
+.error { background: #fff0ef; color: #a42b24; padding: 12px; border-radius: 7px; }
+.task-list { list-style: none; padding: 0; display: grid; gap: 12px; }
+.task { display: flex; gap: 16px; align-items: flex-start; }
+.check input { width: 20px; height: 20px; accent-color: #4a5fd3; }
+.task-content { flex: 1; min-width: 0; }
+.task-content p { color: #44516a; white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; }
+.task-content small { display: block; margin-top: 8px; }
+.completed { text-decoration: line-through; color: #64708a; }
+@media (max-width: 600px) { .task { flex-wrap: wrap; } .task-actions { width: 100%; } .container { padding-top: 28px; } }
