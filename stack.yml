@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   frontend:
-    image: ${UI_IMAGE:-cloudtodo-ui:1.0}
+    image: ${UI_IMAGE:-cloudtodo-ui:1.1}
     ports:
       - target: 80
         published: 8080
@@ -10,13 +10,19 @@ services:
         mode: ingress
     networks:
       - cloudtodo
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "3", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     deploy:
       replicas: 2
       restart_policy:
-        condition: on-failure
+        condition: any
 
   api:
-    image: ${API_IMAGE:-cloudtodo-api:1.0}
+    image: ${API_IMAGE:-cloudtodo-api:1.1}
     environment:
       ASPNETCORE_HTTP_PORTS: "8080"
       ConnectionStrings__CloudTodo: "Server=database,1433;Database=CloudTodo;User Id=sa;Encrypt=True;TrustServerCertificate=True"
@@ -28,10 +34,10 @@ services:
     deploy:
       replicas: 2
       restart_policy:
-        condition: on-failure
+        condition: any
 
   migrate:
-    image: ${API_IMAGE:-cloudtodo-api:1.0}
+    image: ${API_IMAGE:-cloudtodo-api:1.1}
     command: ["--migrate"]
     environment:
       ConnectionStrings__CloudTodo: "Server=database,1433;Database=CloudTodo;User Id=sa;Encrypt=True;TrustServerCertificate=True"
@@ -50,7 +56,7 @@ services:
         parallelism: 1
 
   database:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+    image: mcr.microsoft.com/mssql/server:2022-latest@sha256:aa8b3d8c1fcfbc2613c30c9f47df4cdb83cca7d1af3793809be23d9268dc8aff
     entrypoint: ["/bin/bash", "-c"]
     command:
       - 'export MSSQL_SA_PASSWORD="$$(cat /run/secrets/sql_sa_password)"; exec /opt/mssql/bin/sqlservr'
